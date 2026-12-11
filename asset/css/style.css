@@ -196,7 +196,7 @@ body {
             rgba(48, 67, 86, 0.45),
             rgba(51, 68, 84, 0.45)
         ),
-        url("../image/icon-sumbar.jpeg");
+        url("../image/background.jpeg");
 
     background-size: cover;
     background-position: center center;
