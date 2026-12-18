@@ -32,6 +32,214 @@ function e($value)
     <title>Berita dan Kegiatan | Duta Budaya Sumbar</title>
 
     <link rel="stylesheet" href="../asset/css/style.css">
+
+    <style>
+        :root {
+            --maroon: #6e161e;
+            --maroon-dark: #4a0e14;
+            --gold: #c9a25f;
+            --cream: #f6efe2;
+            --card: #fffdf9;
+            --text: #2b211e;
+            --muted: #5e514b;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--cream);
+            background-image:
+                radial-gradient(circle at 0% 20%, rgba(110, 22, 30, 0.08), transparent 36%),
+                radial-gradient(circle at 100% 35%, rgba(201, 162, 95, 0.18), transparent 38%);
+            color: var(--text);
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, var(--maroon-dark), var(--maroon));
+            border-bottom: 2px solid var(--gold);
+            padding: 14px 0;
+        }
+
+        .navbar-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            color: #fff6e5;
+            text-decoration: none;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .nav-menu a {
+            color: rgba(255, 246, 229, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding-bottom: 3px;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-menu a.active,
+        .nav-menu a:hover {
+            color: #fff;
+            border-bottom-color: var(--gold);
+        }
+
+        .container {
+            width: min(1020px, 92%);
+            margin: 0 auto;
+        }
+
+        .page-heading {
+            text-align: center;
+            padding: 36px 0 18px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 8px;
+            color: var(--maroon);
+            font-size: 2.3rem;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .news-wrapper h2 {
+            display: none;
+        }
+
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 48px;
+        }
+
+        .news-item {
+            display: grid;
+            grid-template-columns: 310px 1fr auto;
+            gap: 22px;
+            align-items: center;
+            background: var(--card);
+            border: 1.5px solid #d8be8d;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 8px 22px rgba(74, 14, 20, 0.08);
+        }
+
+        .news-thumbnail {
+            width: 100%;
+            height: 195px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #ede2cf;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .news-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .news-information {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .news-information small {
+            background: var(--maroon);
+            color: #fff6e5;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .news-information h3 {
+            margin: 0;
+            color: var(--maroon-dark);
+            font-size: 1.3rem;
+        }
+
+        .news-excerpt {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.93rem;
+            line-height: 1.55;
+        }
+
+        .btn-read {
+            display: inline-block;
+            background: var(--maroon);
+            color: #fff;
+            text-decoration: none;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .btn-read:hover {
+            background: var(--maroon-dark);
+        }
+
+        .empty-news {
+            background: var(--card);
+            border: 1.5px dashed #d8be8d;
+            border-radius: 14px;
+            padding: 28px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .footer {
+            background: linear-gradient(180deg, var(--maroon), var(--maroon-dark));
+            color: #fff6e5;
+            border-top: 3px solid var(--gold);
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+
+        .footer h3,
+        .footer p {
+            margin: 0 0 6px;
+        }
+
+        .footer-bottom {
+            margin-top: 14px;
+            font-size: 0.82rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 780px) {
+            .news-item {
+                grid-template-columns: 1fr;
+            }
+
+            .news-action {
+                justify-self: start;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -61,11 +269,10 @@ function e($value)
     <main class="container page-content">
 
         <div class="page-heading">
-            <h1>Halaman Berita & Informasi</h1>
+            <h1>Berita &amp; Kegiatan</h1>
 
             <p>
-                Pengunjung melihat daftar berita,
-                kegiatan, dan informasi terbaru.
+                Informasi terbaru seputar kegiatan dan budaya Sumatera Barat.
             </p>
         </div>
 
@@ -73,7 +280,7 @@ function e($value)
         <!-- DAFTAR BERITA -->
         <section class="news-wrapper">
 
-            <h2>Berita & Informasi</h2>
+            <h2>Berita &amp; Informasi</h2>
 
             <?php if (count($berita) > 0): ?>
 
@@ -103,15 +310,25 @@ function e($value)
 
                             <div class="news-information">
 
-                                <h3>
-                                    <?= e($item['judul']) ?>
-                                </h3>
-
                                 <small>
                                     <?= !empty($item['tanggal'])
                                         ? date('d M Y', strtotime($item['tanggal']))
                                         : '-' ?>
                                 </small>
+
+                                <h3>
+                                    <?= e($item['judul']) ?>
+                                </h3>
+
+                                <?php if (!empty($item['isi'])): ?>
+                                    <?php
+                                    $ringkas = trim(preg_replace('/\s+/', ' ', strip_tags($item['isi'])));
+                                    if (strlen($ringkas) > 165) {
+                                        $ringkas = substr($ringkas, 0, 165) . '...';
+                                    }
+                                    ?>
+                                    <p class="news-excerpt"><?= e($ringkas) ?></p>
+                                <?php endif; ?>
 
                             </div>
 
@@ -121,7 +338,7 @@ function e($value)
                                 <a
                                     href="detail_berita.php?id=<?= (int) $item['id_berita'] ?>"
                                     class="btn-read">
-                                    Baca
+                                    Selengkapnya &rarr;
                                 </a>
 
                             </div>
