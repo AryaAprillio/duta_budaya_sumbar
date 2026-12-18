@@ -35,9 +35,10 @@ function e($value)
 
     <style>
         :root {
-            --maroon: #6e161e;
-            --maroon-dark: #4a0e14;
+            --burgundy: #5d121a;
+            --burgundy-dark: #3f0b11;
             --gold: #c9a25f;
+            --gold-soft: #e2c58d;
             --cream: #f6efe2;
             --card: #fffdf9;
             --text: #2b211e;
@@ -48,50 +49,59 @@ function e($value)
             margin: 0;
             background-color: var(--cream);
             background-image:
-                radial-gradient(circle at 0% 20%, rgba(110, 22, 30, 0.08), transparent 36%),
+                radial-gradient(circle at 0% 20%, rgba(93, 18, 26, 0.08), transparent 36%),
                 radial-gradient(circle at 100% 35%, rgba(201, 162, 95, 0.18), transparent 38%);
             color: var(--text);
             font-family: system-ui, -apple-system, sans-serif;
         }
 
+        /* NAVBAR TATA LETAK REFERENSI, WARNA BURGUNDY & EMAS */
         .navbar {
-            background: linear-gradient(90deg, var(--maroon-dark), var(--maroon));
+            background: linear-gradient(90deg, var(--burgundy-dark), var(--burgundy));
             border-bottom: 2px solid var(--gold);
-            padding: 14px 0;
+            padding: 15px 0;
         }
 
         .navbar-content {
+            width: min(1220px, 94%);
+            margin: 0 auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 16px;
+            gap: 24px;
             flex-wrap: wrap;
         }
 
         .brand {
-            color: #fff6e5;
+            color: var(--gold-soft);
             text-decoration: none;
             font-weight: 700;
-            letter-spacing: 0.05em;
+            font-size: 1.05rem;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
         }
 
         .nav-menu {
             display: flex;
-            gap: 18px;
+            align-items: center;
+            gap: 22px;
             flex-wrap: wrap;
         }
 
         .nav-menu a {
-            color: rgba(255, 246, 229, 0.85);
+            color: rgba(255, 246, 229, 0.86);
             text-decoration: none;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
+            font-weight: 400;
             padding-bottom: 3px;
             border-bottom: 2px solid transparent;
+            white-space: nowrap;
         }
 
         .nav-menu a.active,
         .nav-menu a:hover {
-            color: #fff;
+            color: var(--gold-soft);
+            font-weight: 700;
             border-bottom-color: var(--gold);
         }
 
@@ -107,7 +117,7 @@ function e($value)
 
         .page-heading h1 {
             margin: 0 0 8px;
-            color: var(--maroon);
+            color: var(--burgundy);
             font-size: 2.3rem;
         }
 
@@ -136,7 +146,7 @@ function e($value)
             border: 1.5px solid #d8be8d;
             border-radius: 16px;
             padding: 16px;
-            box-shadow: 0 8px 22px rgba(74, 14, 20, 0.08);
+            box-shadow: 0 8px 22px rgba(63, 11, 17, 0.08);
         }
 
         .news-thumbnail {
@@ -165,8 +175,9 @@ function e($value)
         }
 
         .news-information small {
-            background: var(--maroon);
-            color: #fff6e5;
+            background: var(--burgundy);
+            color: var(--gold-soft);
+            border: 1px solid rgba(201, 162, 95, 0.55);
             padding: 4px 12px;
             border-radius: 999px;
             font-size: 0.78rem;
@@ -175,7 +186,7 @@ function e($value)
 
         .news-information h3 {
             margin: 0;
-            color: var(--maroon-dark);
+            color: var(--burgundy-dark);
             font-size: 1.3rem;
         }
 
@@ -188,8 +199,9 @@ function e($value)
 
         .btn-read {
             display: inline-block;
-            background: var(--maroon);
-            color: #fff;
+            background: var(--burgundy);
+            color: #fff6e5;
+            border: 1px solid var(--gold);
             text-decoration: none;
             padding: 9px 18px;
             border-radius: 999px;
@@ -199,7 +211,8 @@ function e($value)
         }
 
         .btn-read:hover {
-            background: var(--maroon-dark);
+            background: var(--burgundy-dark);
+            color: var(--gold-soft);
         }
 
         .empty-news {
@@ -212,7 +225,7 @@ function e($value)
         }
 
         .footer {
-            background: linear-gradient(180deg, var(--maroon), var(--maroon-dark));
+            background: linear-gradient(180deg, var(--burgundy), var(--burgundy-dark));
             color: #fff6e5;
             border-top: 3px solid var(--gold);
             text-align: center;
@@ -224,10 +237,14 @@ function e($value)
             margin: 0 0 6px;
         }
 
+        .footer h3 {
+            color: var(--gold-soft);
+        }
+
         .footer-bottom {
             margin-top: 14px;
             font-size: 0.82rem;
-            opacity: 0.8;
+            opacity: 0.85;
         }
 
         @media (max-width: 780px) {
@@ -246,7 +263,7 @@ function e($value)
 
     <!-- NAVBAR -->
     <header class="navbar">
-        <div class="container navbar-content">
+        <div class="navbar-content">
 
             <a href="../index.php" class="brand">
                 DUTA BUDAYA SUMBAR
@@ -254,11 +271,11 @@ function e($value)
 
             <nav class="nav-menu">
                 <a href="../index.php">Beranda</a>
-                <a href="berita.php" class="active">Berita dan Kegiatan</a>
+                <a href="informasi.php">Informasi</a>
                 <a href="budaya.php">Budaya</a>
+                <a href="berita.php" class="active">Berita dan Kegiatan</a>
+                <a href="galeri.php">Galeri</a>
                 <a href="pendaftaran.php">Pendaftaran</a>
-                <a href="kontak.php">Kontak</a>
-                <a href="../admin/login.php">Admin</a>
             </nav>
 
         </div>
