@@ -1,0 +1,405 @@
+<?php
+
+require_once __DIR__ . '/../config/koneksi.php';
+
+// Mengambil seluruh berita dari database
+$stmt = $koneksi->query(
+    "SELECT id_berita, judul, kategori, gambar, isi, tanggal
+     FROM berita
+     ORDER BY tanggal DESC, id_berita DESC"
+);
+
+$berita = $stmt->fetchAll();
+
+function e($value)
+{
+    return htmlspecialchars(
+        (string) $value,
+        ENT_QUOTES,
+        'UTF-8'
+    );
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Berita dan Kegiatan | Duta Budaya Sumbar</title>
+
+    <link rel="stylesheet" href="../asset/css/style.css">
+
+    <style>
+        :root {
+            --burgundy: #5d121a;
+            --burgundy-dark: #3f0b11;
+            --gold: #c9a25f;
+            --gold-soft: #e2c58d;
+            --cream: #f6efe2;
+            --card: #fffdf9;
+            --text: #2b211e;
+            --muted: #5e514b;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--cream);
+            background-image:
+                radial-gradient(circle at 0% 20%, rgba(93, 18, 26, 0.08), transparent 36%),
+                radial-gradient(circle at 100% 35%, rgba(201, 162, 95, 0.18), transparent 38%);
+            color: var(--text);
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        /* NAVBAR TATA LETAK REFERENSI, WARNA BURGUNDY & EMAS */
+        .navbar {
+            background: linear-gradient(90deg, var(--burgundy-dark), var(--burgundy));
+            border-bottom: 2px solid var(--gold);
+            padding: 15px 0;
+        }
+
+        .navbar-content {
+            width: min(1220px, 94%);
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            color: var(--gold-soft);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .nav-menu a {
+            color: rgba(255, 246, 229, 0.86);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 400;
+            padding-bottom: 3px;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+        }
+
+        .nav-menu a.active,
+        .nav-menu a:hover {
+            color: var(--gold-soft);
+            font-weight: 700;
+            border-bottom-color: var(--gold);
+        }
+
+        .container {
+            width: min(1020px, 92%);
+            margin: 0 auto;
+        }
+
+        .page-heading {
+            text-align: center;
+            padding: 36px 0 18px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 8px;
+            color: var(--burgundy);
+            font-size: 2.3rem;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .news-wrapper h2 {
+            display: none;
+        }
+
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 48px;
+        }
+
+        .news-item {
+            display: grid;
+            grid-template-columns: 310px 1fr auto;
+            gap: 22px;
+            align-items: center;
+            background: var(--card);
+            border: 1.5px solid #d8be8d;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 8px 22px rgba(63, 11, 17, 0.08);
+        }
+
+        .news-thumbnail {
+            width: 100%;
+            height: 195px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #ede2cf;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .news-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .news-information {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .news-information small {
+            background: var(--burgundy);
+            color: var(--gold-soft);
+            border: 1px solid rgba(201, 162, 95, 0.55);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .news-information h3 {
+            margin: 0;
+            color: var(--burgundy-dark);
+            font-size: 1.3rem;
+        }
+
+        .news-excerpt {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.93rem;
+            line-height: 1.55;
+        }
+
+        .btn-read {
+            display: inline-block;
+            background: var(--burgundy);
+            color: #fff6e5;
+            border: 1px solid var(--gold);
+            text-decoration: none;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .btn-read:hover {
+            background: var(--burgundy-dark);
+            color: var(--gold-soft);
+        }
+
+        .empty-news {
+            background: var(--card);
+            border: 1.5px dashed #d8be8d;
+            border-radius: 14px;
+            padding: 28px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .footer {
+            background: linear-gradient(180deg, var(--burgundy), var(--burgundy-dark));
+            color: #fff6e5;
+            border-top: 3px solid var(--gold);
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+
+        .footer h3,
+        .footer p {
+            margin: 0 0 6px;
+        }
+
+        .footer h3 {
+            color: var(--gold-soft);
+        }
+
+        .footer-bottom {
+            margin-top: 14px;
+            font-size: 0.82rem;
+            opacity: 0.85;
+        }
+
+        @media (max-width: 780px) {
+            .news-item {
+                grid-template-columns: 1fr;
+            }
+
+            .news-action {
+                justify-self: start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="navbar-content">
+
+            <a href="../index.php" class="brand">
+                DUTA BUDAYA SUMBAR
+            </a>
+
+            <nav class="nav-menu">
+                <a href="../index.php">Beranda</a>
+                <a href="informasi.php">Informasi</a>
+                <a href="budaya.php">Budaya</a>
+                <a href="berita.php" class="active">Berita dan Kegiatan</a>
+                <a href="galeri.php">Galeri</a>
+                <a href="pendaftaran.php">Pendaftaran</a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- JUDUL HALAMAN -->
+    <main class="container page-content">
+
+        <div class="page-heading">
+            <h1>Berita &amp; Kegiatan</h1>
+
+            <p>
+                Informasi terbaru seputar kegiatan dan budaya Sumatera Barat.
+            </p>
+        </div>
+
+
+        <!-- DAFTAR BERITA -->
+        <section class="news-wrapper">
+
+            <h2>Berita &amp; Informasi</h2>
+
+            <?php if (count($berita) > 0): ?>
+
+                <div class="news-list">
+
+                    <?php foreach ($berita as $item): ?>
+
+                        <article class="news-item">
+
+                            <div class="news-thumbnail">
+
+                                <?php if (!empty($item['gambar'])): ?>
+
+                                    <img
+                                        src="../uploads/berita/<?= htmlspecialchars(basename($item['gambar'])) ?>"
+                                        alt="<?= htmlspecialchars($item['judul']) ?>"
+                                        class="news-image">
+
+                                <?php else: ?>
+
+                                    <p>Empty</p>
+
+                                <?php endif; ?>
+
+                            </div>
+
+
+                            <div class="news-information">
+
+                                <small>
+                                    <?= !empty($item['tanggal'])
+                                        ? date('d M Y', strtotime($item['tanggal']))
+                                        : '-' ?>
+                                </small>
+
+                                <h3>
+                                    <?= e($item['judul']) ?>
+                                </h3>
+
+                                <?php if (!empty($item['isi'])): ?>
+                                    <?php
+                                    $ringkas = trim(preg_replace('/\s+/', ' ', strip_tags($item['isi'])));
+                                    if (strlen($ringkas) > 165) {
+                                        $ringkas = substr($ringkas, 0, 165) . '...';
+                                    }
+                                    ?>
+                                    <p class="news-excerpt"><?= e($ringkas) ?></p>
+                                <?php endif; ?>
+
+                            </div>
+
+
+                            <div class="news-action">
+
+                                <a
+                                    href="detail_berita.php?id=<?= (int) $item['id_berita'] ?>"
+                                    class="btn-read">
+                                    Selengkapnya &rarr;
+                                </a>
+
+                            </div>
+
+                        </article>
+
+                    <?php endforeach; ?>
+
+                </div>
+
+            <?php else: ?>
+
+                <p class="empty-news">
+                    Belum ada berita yang tersedia.
+                </p>
+
+            <?php endif; ?>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="container footer-content">
+
+            <h3>Duta Budaya Sumatera Barat</h3>
+
+            <p>
+                Mengenal budaya, tradisi,
+                dan warisan Sumatera Barat.
+            </p>
+
+            <div class="footer-bottom">
+                &copy; <?= date('Y') ?>
+                Duta Budaya Sumatera Barat.
+            </div>
+
+        </div>
+
+    </footer>
+
+</body>
+
+</html>
