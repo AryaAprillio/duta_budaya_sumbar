@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/config/koneksi.php';
 
@@ -57,7 +56,7 @@ function e($value) {
 <!-- NAVBAR -->
 <header class="navbar">
     <div class="container navbar-content">
-        <a href="index.php" class="brand">DUTA BUDAYA SUMBAR</a>
+        <a href="index.php" class="brand">DUTA BUDAYA SUMATERA BARAT</a>
 
         <nav class="nav-menu">
             <a href="index.php" class="active">Beranda</a>
