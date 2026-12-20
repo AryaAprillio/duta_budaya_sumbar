@@ -309,19 +309,24 @@ function e($value)
 
                             <div class="news-thumbnail">
 
-                                <?php if (!empty($item['gambar'])): ?>
+                                <?php
+                                $folderAsset = __DIR__ . '/../asset/image/';
 
-                                    <img
-                                        src="../uploads/berita/<?= htmlspecialchars(basename($item['gambar'])) ?>"
-                                        alt="<?= htmlspecialchars($item['judul']) ?>"
-                                        class="news-image">
+                                $namaFile = !empty($item['gambar'])
+                                    ? basename((string) $item['gambar'])
+                                    : 'icon-sumbar.jpeg';
 
-                                <?php else: ?>
+                                if (!is_file($folderAsset . $namaFile)) {
+                                    $namaFile = 'icon-sumbar.jpeg';
+                                }
 
-                                    <p>Empty</p>
+                                $srcFoto = '../asset/image/' . rawurlencode($namaFile);
+                                ?>
 
-                                <?php endif; ?>
-
+                                <img
+                                    src="<?= e($srcFoto) ?>"
+                                    alt="<?= e($item['judul']) ?>"
+                                    class="news-image">
                             </div>
 
 
