@@ -57,7 +57,7 @@ function e($value) {
 <!-- NAVBAR -->
 <header class="navbar">
     <div class="container navbar-content">
-        <a href="index.php" class="brand">DUTA BUDAYA SUMBAR</a>
+        <a href="index.php" class="brand">DUTA BUDAYA SUMBAR PNP</a>
 
         <nav class="nav-menu">
             <a href="index.php" class="active">Beranda</a>
