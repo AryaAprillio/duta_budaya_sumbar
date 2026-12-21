@@ -47,7 +47,6 @@ function e($value) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Berandaaa | Duta Budaya Sumatera Barat</title>
     <link rel="stylesheet" href="asset/css/style.css">
 </head>
 
@@ -56,7 +55,6 @@ function e($value) {
 <!-- NAVBAR -->
 <header class="navbar">
     <div class="container navbar-content">
-        <a href="index.php" class="brand">DUTA BUDAYA SUMBAR PNP</a>
 
         <nav class="nav-menu">
             <a href="index.php" class="active">Beranda</a>
