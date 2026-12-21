@@ -266,14 +266,14 @@ function e($value)
         <div class="navbar-content">
 
             <a href="../index.php" class="brand">
-                DUTA BUDAYA SUMBAR
+                DUTA BUDAYA SUMATERA BARAT
             </a>
 
             <nav class="nav-menu">
                 <a href="../index.php">Beranda</a>
                 <a href="informasi.php">Informasi</a>
                 <a href="budaya.php">Budaya</a>
-                <a href="berita.php" class="active">Berita dan Kegiatan</a>
+                <a href="berita.php" class="active">Kegiatan Berita</a>
                 <a href="galeri.php">Galeri</a>
                 <a href="pendaftaran.php">Pendaftaran</a>
             </nav>
