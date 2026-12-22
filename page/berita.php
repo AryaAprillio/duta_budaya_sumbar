@@ -273,7 +273,7 @@ function e($value)
                 <a href="../index.php">Beranda</a>
                 <a href="informasi.php">Informasi</a>
                 <a href="budaya.php">Budaya</a>
-                <a href="berita.php" class="active">Kegiatan Berita</a>
+                <a href="berita.php" class="active">Kegiatan dan Berita</a>
                 <a href="galeri.php">Galeri</a>
                 <a href="pendaftaran.php">Pendaftaran</a>
             </nav>
