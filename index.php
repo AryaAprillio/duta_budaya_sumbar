@@ -72,7 +72,7 @@ function e($value) {
     <!-- WELCOME BANNER -->
     <section class="welcome-banner">
         <div class="welcome-text">
-            <span class="welcome-label">WEBSITE RESMI</span>
+            <span class="welcome-label">WEBSITE Rezim</span>
 
             <h1>
                 <?= e($welcome['judul'] ?? 'Duta Budaya Sumatera Barat') ?>
