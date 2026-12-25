@@ -6,7 +6,8 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // Wajib login sebelum masuk halaman admin
-if (!isset($_SESSION['admin']) || !is_array($_SESSION['admin'])) {$_SESSION['pesan'] = [
+if (!isset($_SESSION['admin']) || !is_array($_SESSION['admin'])) {
+    $_SESSION['pesan'] = [
         'tipe' => 'warning',
         'teks' => 'Silakan login terlebih dahulu.',
     ];
@@ -29,14 +30,20 @@ $counts = [
 $db = $pdo ?? $koneksi ?? null;
 
 if ($db instanceof PDO) {
-    foreach (array_keys($counts) as$table) {
+    foreach (array_keys($counts) as $table) {
         try {
-            $stmt =$db->query("SELECT COUNT(*) FROM `{$table}`");
+            $stmt = $db->query("SELECT COUNT(*) FROM `{$table}`");
             $counts[$table] = (int)$stmt->fetchColumn();
-        } catch (Throwable $e) {$counts[$table] = 0; } } } elseif ($db instanceof mysqli) {
-    foreach (array_keys($counts) as$table) {
+        } catch (Throwable $e) {
+            $counts[$table] = 0;
+        }
+    }
+} elseif ($db instanceof mysqli) {
+    foreach (array_keys($counts) as $table) {
         $res = @$db->query("SELECT COUNT(*) AS total FROM `{$table}`");
-        if ($res) {$row = $res->fetch_assoc();$counts[$table] = (int)($row['total'] ?? 0);
+        if ($res) {
+            $row = $res->fetch_assoc();
+            $counts[$table] = (int)($row['total'] ?? 0);
         }
     }
 }
@@ -72,6 +79,9 @@ if ($db instanceof PDO) {
                 </span>
                 <a href="../index.php" class="btn btn-outline-light btn-sm">Lihat Web</a>
                 <a href="logout.php" class="btn btn-warning btn-sm">Logout</a>
+                <a href="pengaturan_pendaftaran.php" class="btn btn-danger">
+                    Pengaturan Pendaftaran
+                </a>
             </div>
         </div>
     </nav>
@@ -92,7 +102,7 @@ if ($db instanceof PDO) {
                 'galeri'      => 'Galeri',
                 'pendaftaran' => 'Pendaftaran',
             ];
-            foreach ($cards as $key =>$label) :
+            foreach ($cards as $key => $label) :
             ?>
                 <div class="col-6 col-md-4 col-lg-2">
                     <div class="card bg-white border shadow-sm h-100">
