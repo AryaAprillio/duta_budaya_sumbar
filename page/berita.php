@@ -177,7 +177,7 @@ function e($value)
 
         .news-item {
             display: grid;
-            grid-template-columns: 310px 1fr auto;
+            grid-template-columns: 310px 1fr;
             gap: 22px;
             align-items: center;
             background: var(--card);
@@ -210,6 +210,8 @@ function e($value)
             flex-direction: column;
             align-items: flex-start;
             gap: 8px;
+            min-width: 0;
+            width: 100%;
         }
 
         .news-information small {
@@ -235,22 +237,73 @@ function e($value)
             line-height: 1.55;
         }
 
-        .btn-read {
+        /* Tombol selengkapnya */
+
+        .news-details {
+            margin-top: 5px;
+            width: 100%;
+        }
+
+        .news-details summary {
             display: inline-block;
+            cursor: pointer;
+            list-style: none;
             background: var(--burgundy);
             color: #fff6e5;
             border: 1px solid var(--gold);
-            text-decoration: none;
-            padding: 9px 18px;
+            padding: 8px 18px;
             border-radius: 999px;
             font-size: 0.85rem;
             font-weight: 600;
-            white-space: nowrap;
+            transition: 0.3s;
         }
 
-        .btn-read:hover {
+        .news-details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .news-details summary::after {
+            content: " ↓";
+        }
+
+        .news-details summary:hover,
+        .btn-close-details:hover {
             background: var(--burgundy-dark);
             color: var(--gold-soft);
+        }
+
+        /* Hilangkan tombol selengkapnya ketika dibuka */
+
+        .news-details[open] > summary {
+            display: none;
+        }
+
+        /* Deskripsi lengkap */
+
+        .news-full {
+            margin-top: 18px;
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 0.93rem;
+            line-height: 1.7;
+            text-align: justify;
+            white-space: pre-line;
+        }
+
+        /* Tombol tutup di bagian paling bawah */
+
+        .btn-close-details {
+            display: inline-block;
+            margin-top: 18px;
+            cursor: pointer;
+            background: var(--burgundy);
+            color: #fff6e5;
+            border: 1px solid var(--gold);
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.3s;
         }
 
         .empty-news {
@@ -288,10 +341,6 @@ function e($value)
         @media (max-width: 780px) {
             .news-item {
                 grid-template-columns: 1fr;
-            }
-
-            .news-action {
-                justify-self: start;
             }
 
             .news-thumbnail {
@@ -417,7 +466,8 @@ function e($value)
                                 <?php if (!empty($item['isi'])): ?>
 
                                     <?php
-                                    $ringkas = trim(preg_replace('/\s+/', ' ', strip_tags($item['isi'])));
+                                    $isiLengkap = trim(strip_tags($item['isi']));
+                                    $ringkas = $isiLengkap;
 
                                     if (strlen($ringkas) > 165) {
                                         $ringkas = substr($ringkas, 0, 165) . '...';
@@ -428,19 +478,30 @@ function e($value)
                                         <?= e($ringkas) ?>
                                     </p>
 
+                                    <?php if (strlen($isiLengkap) > 165): ?>
+
+                                        <details class="news-details">
+
+                                            <summary>Selengkapnya</summary>
+
+                                            <p class="news-full">
+                                                <?= e($isiLengkap) ?>
+                                            </p>
+
+                                            <button
+                                                type="button"
+                                                class="btn-close-details"
+                                                onclick="this.closest('details').open = false">
+
+                                                Tutup Selengkapnya ↑
+
+                                            </button>
+
+                                        </details>
+
+                                    <?php endif; ?>
+
                                 <?php endif; ?>
-
-                            </div>
-
-                            <div class="news-action">
-
-                                <a
-                                    href="detail_berita.php?id=<?= (int) $item['id_berita'] ?>"
-                                    class="btn-read">
-
-                                    Selengkapnya &rarr;
-
-                                </a>
 
                             </div>
 
@@ -481,6 +542,28 @@ function e($value)
         </div>
 
     </footer>
+
+    <script>
+        document.querySelectorAll('.news-details').forEach(function(detail) {
+
+            detail.addEventListener('toggle', function() {
+
+                if (this.open) {
+
+                    document.querySelectorAll('.news-details[open]').forEach(function(other) {
+
+                        if (other !== detail) {
+                            other.open = false;
+                        }
+
+                    });
+
+                }
+
+            });
+
+        });
+    </script>
 
 </body>
 
