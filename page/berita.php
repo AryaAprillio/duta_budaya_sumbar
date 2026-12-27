@@ -1,13 +1,20 @@
 <?php
-
 require_once __DIR__ . '/../config/koneksi.php';
 
-// Mengambil seluruh berita dari database
-$stmt = $koneksi->query(
+$kategori = $_GET['kategori'] ?? 'Berita';
+
+if (!in_array($kategori, ['Berita', 'Kegiatan'], true)) {
+    $kategori = 'Berita';
+}
+
+$stmt = $koneksi->prepare(
     "SELECT id_berita, judul, kategori, gambar, isi, tanggal
      FROM berita
+     WHERE kategori = :kategori
      ORDER BY tanggal DESC, id_berita DESC"
 );
+
+$stmt->execute(['kategori' => $kategori]);
 
 $berita = $stmt->fetchAll();
 
@@ -19,7 +26,6 @@ function e($value)
         'UTF-8'
     );
 }
-
 ?>
 
 <!DOCTYPE html>
@@ -32,6 +38,8 @@ function e($value)
     <title>Berita dan Kegiatan | Duta Budaya Sumbar</title>
 
     <link rel="stylesheet" href="../asset/css/style.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <style>
         :root {
@@ -55,7 +63,6 @@ function e($value)
             font-family: system-ui, -apple-system, sans-serif;
         }
 
-        /* NAVBAR TATA LETAK REFERENSI, WARNA BURGUNDY & EMAS */
         .navbar {
             background: linear-gradient(90deg, var(--burgundy-dark), var(--burgundy));
             border-bottom: 2px solid var(--gold);
@@ -124,6 +131,37 @@ function e($value)
         .page-heading p {
             margin: 0;
             color: var(--muted);
+        }
+
+        .category-buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin: 22px 0 28px;
+        }
+
+        .btn-category {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 22px;
+            border: 1.5px solid var(--gold);
+            border-radius: 30px;
+            background: #fff8eb;
+            color: var(--burgundy);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-category:hover,
+        .btn-category.active {
+            background: var(--burgundy);
+            color: #fff6e5;
+            border-color: var(--gold);
         }
 
         .news-wrapper h2 {
@@ -255,13 +293,31 @@ function e($value)
             .news-action {
                 justify-self: start;
             }
+
+            .news-thumbnail {
+                height: 220px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .category-buttons {
+                gap: 8px;
+            }
+
+            .btn-category {
+                padding: 9px 17px;
+                font-size: 0.85rem;
+            }
+
+            .page-heading h1 {
+                font-size: 1.8rem;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- NAVBAR -->
     <header class="navbar">
         <div class="navbar-content">
 
@@ -281,8 +337,6 @@ function e($value)
         </div>
     </header>
 
-
-    <!-- JUDUL HALAMAN -->
     <main class="container page-content">
 
         <div class="page-heading">
@@ -293,11 +347,29 @@ function e($value)
             </p>
         </div>
 
+        <div class="category-buttons">
 
-        <!-- DAFTAR BERITA -->
+            <a href="berita.php?kategori=Berita"
+               class="btn-category <?= $kategori === 'Berita' ? 'active' : '' ?>">
+
+                <i class="fas fa-newspaper"></i>
+                Berita
+
+            </a>
+
+            <a href="berita.php?kategori=Kegiatan"
+               class="btn-category <?= $kategori === 'Kegiatan' ? 'active' : '' ?>">
+
+                <i class="fas fa-calendar-alt"></i>
+                Kegiatan
+
+            </a>
+
+        </div>
+
         <section class="news-wrapper">
 
-            <h2>Berita &amp; Informasi</h2>
+            <h2><?= e($kategori) ?></h2>
 
             <?php if (count($berita) > 0): ?>
 
@@ -327,8 +399,8 @@ function e($value)
                                     src="<?= e($srcFoto) ?>"
                                     alt="<?= e($item['judul']) ?>"
                                     class="news-image">
-                            </div>
 
+                            </div>
 
                             <div class="news-information">
 
@@ -343,24 +415,31 @@ function e($value)
                                 </h3>
 
                                 <?php if (!empty($item['isi'])): ?>
+
                                     <?php
                                     $ringkas = trim(preg_replace('/\s+/', ' ', strip_tags($item['isi'])));
+
                                     if (strlen($ringkas) > 165) {
                                         $ringkas = substr($ringkas, 0, 165) . '...';
                                     }
                                     ?>
-                                    <p class="news-excerpt"><?= e($ringkas) ?></p>
+
+                                    <p class="news-excerpt">
+                                        <?= e($ringkas) ?>
+                                    </p>
+
                                 <?php endif; ?>
 
                             </div>
-
 
                             <div class="news-action">
 
                                 <a
                                     href="detail_berita.php?id=<?= (int) $item['id_berita'] ?>"
                                     class="btn-read">
+
                                     Selengkapnya &rarr;
+
                                 </a>
 
                             </div>
@@ -374,7 +453,7 @@ function e($value)
             <?php else: ?>
 
                 <p class="empty-news">
-                    Belum ada berita yang tersedia.
+                    Belum ada <?= strtolower(e($kategori)) ?> yang tersedia.
                 </p>
 
             <?php endif; ?>
@@ -383,8 +462,6 @@ function e($value)
 
     </main>
 
-
-    <!-- FOOTER -->
     <footer class="footer">
 
         <div class="container footer-content">
