@@ -2,39 +2,48 @@
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
 
-$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-
-if (!$id || $id < 1) {
-    $stmt = $koneksi->query("SELECT id_budaya FROM budaya ORDER BY id_budaya ASC LIMIT 1");
-    $pertama = $stmt->fetch();
-
-    if (!$pertama) {
-        exit("Belum ada data budaya.");
-    }
-
-    $id = (int) $pertama['id_budaya'];
-}
-
-$stmt = $koneksi->prepare("SELECT * FROM budaya WHERE id_budaya = :id LIMIT 1");
-$stmt->execute(['id' => $id]);
-$budaya = $stmt->fetch();
-
-if (!$budaya) {
-    http_response_code(404);
-    exit("Informasi budaya tidak ditemukan.");
-}
-
 function e($value)
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+$stmt = $koneksi->query("
+    SELECT id_budaya, nama_budaya, kategori, gambar, deskripsi, urutan
+    FROM budaya
+    ORDER BY urutan ASC, id_budaya ASC
+");
+
+$daftarBudaya = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$folderGambar = '../uploads/budaya/';
+
+function gambarBudaya($gambar, $folderGambar)
+{
+    $gambar = trim((string) $gambar);
+
+    if ($gambar === '') {
+        return '';
+    }
+
+    if (preg_match('~^(https?://|/)~i', $gambar)) {
+        return $gambar;
+    }
+
+    if (strpos($gambar, '../') === 0) {
+        return $gambar;
+    }
+
+    return $folderGambar . rawurlencode($gambar);
 }
 ?>
 
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Budaya Minangkabau | Duta Budaya Sumatera Barat</title>
 
     <style>
@@ -44,6 +53,7 @@ function e($value)
 
         html {
             scroll-behavior: smooth;
+            scroll-padding-top: 85px;
         }
 
         body {
@@ -108,246 +118,108 @@ function e($value)
             border-bottom: 2px solid #e5d0a0;
         }
 
-        .budaya-hero {
-            min-height: 590px;
-            position: relative;
-            display: flex;
-            align-items: center;
-            overflow: hidden;
-            background: #4b1015;
-            color: #e5d0a0;
-        }
+        /* BAGIAN BUDAYA */
 
-        .hero-image-placeholder {
-            position: absolute;
-            inset: 0;
-            background: #673139;
-            border: 2px dashed #d8c69e;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .hero-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(
-                90deg,
-                rgba(55, 12, 15, .75),
-                rgba(55, 12, 15, .35),
-                rgba(55, 12, 15, .10)
-            );
-            pointer-events: none;
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 2;
-            padding: 70px 7%;
-            max-width: 750px;
-        }
-
-        .hero-subtitle {
-            display: block;
-            font-size: 26px;
-            font-style: italic;
-            color: #ead5a5;
-            margin-bottom: 15px;
-        }
-
-        .hero-content h1 {
-            font-size: clamp(55px, 7vw, 90px);
-            line-height: 1.05;
-            color: #e9bc68;
-            margin: 15px 0 25px;
-            font-weight: bold;
-        }
-
-        .hero-line {
-            width: 330px;
-            max-width: 100%;
-            height: 2px;
-            background: #d8b46b;
-            margin: 25px 0;
-        }
-
-        .hero-content p {
-            font-size: 23px;
-            color: #fff4e6;
-            margin-top: 20px;
-        }
-
-        .tentang-budaya {
+        .budaya-section {
             padding: 85px 0;
             background: #f3ebdd;
         }
 
-        .judul-budaya {
-            text-align: center;
-            font-size: clamp(28px, 3.5vw, 40px);
-            color: #651b20;
-            margin: 0 0 55px;
-            font-weight: bold;
+        .budaya-section:nth-child(even) {
+            background: #4b1015;
         }
 
-        .tentang-content {
+        .budaya-content {
             display: grid;
             grid-template-columns: 1.1fr .9fr;
             gap: 50px;
             align-items: center;
         }
 
-        .tentang-text p {
+        .budaya-section:nth-child(even) .budaya-content {
+            grid-template-columns: .9fr 1.1fr;
+        }
+
+        .budaya-text h2 {
+            font-size: clamp(30px, 3.5vw, 42px);
+            line-height: 1.3;
+            color: #651b20;
+            margin: 0 0 20px;
+        }
+
+        .budaya-section:nth-child(even) .budaya-text h2 {
+            color: #e8c77e;
+        }
+
+        .kategori-budaya {
+            display: inline-block;
+            padding: 8px 17px;
+            background: #e8dfd0;
+            color: #7b542d;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .budaya-section:nth-child(even) .kategori-budaya {
+            background: #673139;
+            color: #e8d1b0;
+        }
+
+        .budaya-text p {
             font-size: 19px;
             line-height: 1.9;
             text-align: justify;
-            margin-bottom: 20px;
             color: #422b27;
+            margin: 15px 0 0;
         }
 
-        .image-placeholder {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            color: #8b7560;
-            background: #e8dfd0;
+        .budaya-section:nth-child(even) .budaya-text p {
+            color: #f7eddd;
+        }
+
+        /* GAMBAR BUDAYA */
+
+        .budaya-image {
+            height: 370px;
+            width: 100%;
+            overflow: hidden;
             border: 2px dashed #c8ae7d;
             border-radius: 14px;
+            background: #e8dfd0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #8b7560;
             font-size: 15px;
             padding: 20px;
         }
 
-        .tentang-placeholder {
-            height: 370px;
-        }
-
-        .sejarah-budaya {
-            padding: 85px 0;
-            background: #4b1015;
-            color: #f7eddd;
-        }
-
-        .judul-emas {
-            color: #e8c77e;
-        }
-
-        .sejarah-content {
-            display: grid;
-            grid-template-columns: .9fr 1.1fr;
-            align-items: center;
-            gap: 45px;
-        }
-
-        .sejarah-placeholder {
-            height: 400px;
+        .budaya-section:nth-child(even) .budaya-image {
             background: #673139;
-            color: #e8d1b0;
             border-color: #d8c69e;
+            color: #e8d1b0;
         }
 
-        .sejarah-text p {
-            font-size: 18px;
-            line-height: 1.9;
-            text-align: justify;
-            color: #f7eddd;
-            margin-bottom: 20px;
+        .budaya-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
-        .sejarah-text blockquote {
-            border-left: 4px solid #d8c69e;
-            background: rgba(255,255,255,.08);
-            padding: 20px;
-            margin: 25px 0;
-            font-size: 21px;
-            font-style: italic;
-            color: #e8c77e;
-        }
+        /* DATA KOSONG */
 
-        .keunikan-budaya {
-            padding: 85px 0;
-            background: #f3ebdd;
-        }
-
-        .keunikan-intro {
+        .data-kosong {
+            padding: 80px 20px;
             text-align: center;
-            font-size: 18px;
-            color: #695047;
-            margin-top: -30px;
-            margin-bottom: 45px;
-        }
-
-        .budaya-card-wrapper {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 25px;
-        }
-
-        .budaya-card {
-            overflow: hidden;
-            background: #fff;
-            border: 1px solid #d8c69e;
-            border-radius: 14px;
-            box-shadow: 0 4px 15px rgba(65, 30, 20, .08);
-        }
-
-        .card-image-placeholder {
-            height: 230px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 15px;
-            background: #e8dfd0;
-            border-bottom: 2px dashed #c8ae7d;
-            color: #8b7560;
-        }
-
-        .card-body {
-            padding: 22px;
-        }
-
-        .card-body h3 {
-            font-size: 22px;
-            color: #651b20;
-            margin: 0 0 15px;
-        }
-
-        .card-body p {
-            color: #59413a;
-            line-height: 1.8;
-            font-size: 16px;
-        }
-
-        .detail-budaya {
-            margin-top: 65px;
-            padding: 35px;
-            background: #fff;
-            border: 1px solid #d8c69e;
-            border-radius: 14px;
-        }
-
-        .detail-budaya h2 {
-            color: #651b20;
-            font-size: 30px;
-            margin-top: 0;
-        }
-
-        .jenis-budaya {
-            display: inline-block;
-            padding: 7px 15px;
             background: #f3ebdd;
-            color: #7b542d;
-            border-radius: 20px;
-            font-size: 14px;
+            color: #651b20;
+            font-size: 18px;
         }
 
-        .detail-budaya p {
-            font-size: 17px;
-            line-height: 1.9;
-            color: #49332d;
-            text-align: justify;
-        }
+        /* FOOTER */
 
         .footer {
             background: #4b1015;
@@ -367,7 +239,10 @@ function e($value)
             margin-top: 25px;
         }
 
+        /* RESPONSIVE */
+
         @media (max-width: 768px) {
+
             .navbar-content {
                 flex-direction: column;
                 gap: 12px;
@@ -388,66 +263,36 @@ function e($value)
                 font-size: 12px;
             }
 
-            .budaya-hero {
-                min-height: 470px;
-            }
-
-            .hero-content {
-                padding: 40px 25px;
-            }
-
-            .hero-content h1 {
-                font-size: 50px;
-            }
-
-            .hero-subtitle {
-                font-size: 20px;
-            }
-
-            .hero-content p {
-                font-size: 17px;
-            }
-
-            .tentang-budaya,
-            .sejarah-budaya,
-            .keunikan-budaya {
+            .budaya-section {
                 padding: 55px 0;
             }
 
-            .tentang-content,
-            .sejarah-content {
+            .budaya-content,
+            .budaya-section:nth-child(even) .budaya-content {
                 grid-template-columns: 1fr;
                 gap: 25px;
             }
 
-            .tentang-text p,
-            .sejarah-text p {
+            .budaya-text h2 {
+                font-size: 29px;
+            }
+
+            .budaya-text p {
                 font-size: 16px;
             }
 
-            .tentang-placeholder,
-            .sejarah-placeholder {
+            .budaya-image {
                 height: 260px;
-            }
-
-            .budaya-card-wrapper {
-                grid-template-columns: 1fr;
-            }
-
-            .card-image-placeholder {
-                height: 220px;
-            }
-
-            .detail-budaya {
-                padding: 22px;
             }
         }
     </style>
+
 </head>
 
 <body>
 
     <header class="navbar">
+
         <div class="navbar-content">
 
             <a href="../index.php" class="brand">
@@ -455,230 +300,133 @@ function e($value)
             </a>
 
             <nav class="nav-menu">
+
                 <a href="../index.php">Beranda</a>
+
                 <a href="../index.php#informasi">Informasi</a>
+
                 <a href="budaya.php" class="active">Budaya</a>
+
                 <a href="berita.php">Kegiatan dan Berita</a>
+
                 <a href="galeri.php">Galeri</a>
+
                 <a href="pendaftaran.php">Pendaftaran</a>
+
             </nav>
 
         </div>
+
     </header>
 
-    <section class="budaya-hero">
+    <?php if (!empty($daftarBudaya)): ?>
 
-        <div class="hero-image-placeholder"></div>
-        <div class="hero-overlay"></div>
+        <?php foreach ($daftarBudaya as $index => $item): ?>
 
-        <div class="hero-content">
+            <?php
+            $gambar = gambarBudaya(
+                $item['gambar'],
+                '../uploads/budaya/'
+            );
+            ?>
 
-            <span class="hero-subtitle">
-                Mengenal Lebih Dekat
-            </span>
+            <section class="budaya-section">
 
-            <h1>
-                Budaya<br>
-                Minangkabau
-            </h1>
+                <div class="budaya-container">
 
-            <div class="hero-line"></div>
+                    <div class="budaya-content">
 
-            <p>
-                "Warisan Budaya, Identitas Bangsa"
-            </p>
+                        <?php if ($index % 2 == 0): ?>
 
+                            <div class="budaya-text">
+
+                                <h2>
+                                    ✥ <?= e($item['nama_budaya']) ?> ✥
+                                </h2>
+
+                                <span class="kategori-budaya">
+                                    <?= e($item['kategori']) ?>
+                                </span>
+
+                                <p>
+                                    <?= nl2br(e($item['deskripsi'])) ?>
+                                </p>
+
+                            </div>
+
+                            <div class="budaya-image">
+
+                                <?php if ($gambar !== ''): ?>
+
+                                    <img
+                                        src="<?= e($gambar) ?>"
+                                        alt="<?= e($item['nama_budaya']) ?>"
+                                        loading="lazy"
+                                    >
+
+                                <?php else: ?>
+
+                                    TEMPAT GAMBAR
+                                    <?= e($item['nama_budaya']) ?>
+
+                                <?php endif; ?>
+
+                            </div>
+
+                        <?php else: ?>
+
+                            <div class="budaya-image">
+
+                                <?php if ($gambar !== ''): ?>
+
+                                    <img
+                                        src="<?= e($gambar) ?>"
+                                        alt="<?= e($item['nama_budaya']) ?>"
+                                        loading="lazy"
+                                    >
+
+                                <?php else: ?>
+
+                                    TEMPAT GAMBAR
+                                    <?= e($item['nama_budaya']) ?>
+
+                                <?php endif; ?>
+
+                            </div>
+
+                            <div class="budaya-text">
+
+                                <h2>
+                                    ✥ <?= e($item['nama_budaya']) ?> ✥
+                                </h2>
+
+                                <span class="kategori-budaya">
+                                    <?= e($item['kategori']) ?>
+                                </span>
+
+                                <p>
+                                    <?= nl2br(e($item['deskripsi'])) ?>
+                                </p>
+
+                            </div>
+
+                        <?php endif; ?>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        <?php endforeach; ?>
+
+    <?php else: ?>
+
+        <div class="data-kosong">
+            Belum ada data budaya yang tersedia.
         </div>
-    </section>
 
-    <section class="tentang-budaya">
-
-        <div class="budaya-container">
-
-            <h2 class="judul-budaya">
-                ✥ Tentang Budaya Minangkabau ✥
-            </h2>
-
-            <div class="tentang-content">
-
-                <div class="tentang-text">
-
-                    <p>
-                        Budaya Minangkabau merupakan salah satu
-                        warisan budaya luhur Indonesia yang berasal
-                        dari masyarakat Sumatera Barat. Budaya ini
-                        dikenal dengan adat istiadatnya yang kuat,
-                        sistem kekerabatan matrilineal, serta
-                        berbagai tradisi yang diwariskan secara
-                        turun-temurun.
-                    </p>
-
-                    <p>
-                        Kehidupan masyarakat Minangkabau tidak
-                        terlepas dari nilai adat, agama, kesenian,
-                        bahasa, dan kebersamaan. Setiap tradisi
-                        memiliki makna tersendiri yang mencerminkan
-                        identitas serta kebijaksanaan masyarakatnya.
-                    </p>
-
-                    <p>
-                        Keberagaman budaya tersebut menjadi kekayaan
-                        yang harus terus dijaga dan dilestarikan
-                        oleh generasi muda agar tetap dikenal
-                        sepanjang masa.
-                    </p>
-
-                </div>
-
-                <div class="image-placeholder tentang-placeholder">
-                    TEMPAT GAMBAR BUDAYA MINANGKABAU
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <section class="sejarah-budaya">
-
-        <div class="budaya-container">
-
-            <h2 class="judul-budaya judul-emas">
-                ✥ Sejarah Minangkabau ✥
-            </h2>
-
-            <div class="sejarah-content">
-
-                <div class="image-placeholder sejarah-placeholder">
-                    TEMPAT GAMBAR SEJARAH MINANGKABAU
-                </div>
-
-                <div class="sejarah-text">
-
-                    <p>
-                        Minangkabau memiliki sejarah panjang yang
-                        berkembang di wilayah Sumatera Barat.
-                        Masyarakatnya memiliki sistem adat dan
-                        kehidupan sosial yang diwariskan dari
-                        generasi ke generasi.
-                    </p>
-
-                    <p>
-                        Salah satu ciri khas masyarakat Minangkabau
-                        adalah sistem kekerabatan matrilineal,
-                        yaitu garis keturunan yang mengikuti pihak
-                        ibu. Sistem ini menjadikan perempuan
-                        memiliki kedudukan penting dalam kehidupan
-                        keluarga dan adat.
-                    </p>
-
-                    <p>
-                        Dalam kehidupan sehari-hari, masyarakat
-                        Minangkabau juga berpegang pada filosofi:
-                    </p>
-
-                    <blockquote>
-                        "Adat Basandi Syarak, Syarak Basandi
-                        Kitabullah."
-                    </blockquote>
-
-                    <p>
-                        Filosofi tersebut menggambarkan hubungan
-                        erat antara adat istiadat dan ajaran agama
-                        dalam kehidupan masyarakat Minangkabau.
-                    </p>
-
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="keunikan-budaya">
-
-        <div class="budaya-container">
-
-            <h2 class="judul-budaya">
-                ✥ Keunikan Budaya Minangkabau ✥
-            </h2>
-
-            <p class="keunikan-intro">
-                Mengenal berbagai bentuk warisan budaya
-                masyarakat Minangkabau.
-            </p>
-
-            <div class="budaya-card-wrapper">
-
-                <div class="budaya-card">
-
-                    <div class="card-image-placeholder">
-                        TEMPAT GAMBAR RUMAH GADANG
-                    </div>
-
-                    <div class="card-body">
-                        <h3>Rumah Gadang</h3>
-
-                        <p>
-                            Rumah adat Minangkabau dengan bentuk
-                            atap bergonjong yang menjadi simbol
-                            identitas dan kebersamaan masyarakat.
-                        </p>
-                    </div>
-
-                </div>
-
-                <div class="budaya-card">
-
-                    <div class="card-image-placeholder">
-                        TEMPAT GAMBAR PAKAIAN ADAT
-                    </div>
-
-                    <div class="card-body">
-                        <h3>Pakaian Adat</h3>
-
-                        <p>
-                            Busana tradisional Minangkabau yang
-                            memiliki keindahan motif, warna,
-                            serta makna dalam setiap perlengkapannya.
-                        </p>
-                    </div>
-
-                </div>
-
-                <div class="budaya-card">
-
-                    <div class="card-image-placeholder">
-                        TEMPAT GAMBAR TARI TRADISIONAL
-                    </div>
-
-                    <div class="card-body">
-                        <h3>Tari Tradisional</h3>
-
-                        <p>
-                            Kesenian tari yang menggambarkan
-                            nilai kehidupan, kebudayaan, dan
-                            identitas masyarakat Minangkabau.
-                        </p>
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="detail-budaya">
-
-                <h2><?= e($budaya['nama_budaya']) ?></h2>
-
-                <span class="jenis-budaya">
-                    <?= e($budaya['jenis_budaya'] ?? 'Budaya Minangkabau') ?>
-                </span>
-
-                <p>
-                    <?= nl2br(e($budaya['deskripsi'])) ?>
-                </p>
-
-            </div>
-
-        </div>
-    </section>
+    <?php endif; ?>
 
     <footer class="footer">
 
@@ -686,13 +434,11 @@ function e($value)
 
             <h3>DUTA BUDAYA SUMATERA BARAT</h3>
 
-            <p>
-                Mengenal budaya, tradisi, dan warisan Sumatera Barat.
-            </p>
-
             <div class="footer-bottom">
+
                 &copy; <?= date('Y') ?> Duta Budaya Sumbar.
                 All Rights Reserved.
+
             </div>
 
         </div>
@@ -700,4 +446,5 @@ function e($value)
     </footer>
 
 </body>
+
 </html>
