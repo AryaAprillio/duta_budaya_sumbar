@@ -8,7 +8,7 @@ function e($value)
 }
 
 $stmt = $koneksi->query("
-    SELECT id_budaya, nama_budaya, kategori, gambar, deskripsi, urutan
+    SELECT id_budaya, nama_budaya, jenis_budaya, gambar, deskripsi, urutan
     FROM budaya
     ORDER BY urutan ASC, id_budaya ASC
 ");
@@ -68,6 +68,8 @@ function gambarBudaya($gambar, $folderGambar)
             max-width: 1200px;
             margin: auto;
         }
+
+        /* NAVBAR */
 
         .navbar {
             background: #4b1015;
@@ -326,7 +328,7 @@ function gambarBudaya($gambar, $folderGambar)
             <?php
             $gambar = gambarBudaya(
                 $item['gambar'],
-                '../uploads/budaya/'
+                $folderGambar
             );
             ?>
 
@@ -345,7 +347,7 @@ function gambarBudaya($gambar, $folderGambar)
                                 </h2>
 
                                 <span class="kategori-budaya">
-                                    <?= e($item['kategori']) ?>
+                                    <?= e($item['jenis_budaya']) ?>
                                 </span>
 
                                 <p>
@@ -401,7 +403,7 @@ function gambarBudaya($gambar, $folderGambar)
                                 </h2>
 
                                 <span class="kategori-budaya">
-                                    <?= e($item['kategori']) ?>
+                                    <?= e($item['jenis_budaya']) ?>
                                 </span>
 
                                 <p>
