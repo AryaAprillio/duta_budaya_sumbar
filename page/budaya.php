@@ -8,9 +8,9 @@ function e($value)
 }
 
 $stmt = $koneksi->query("
-    SELECT id_budaya, nama_budaya, jenis_budaya, gambar, deskripsi, urutan
+    SELECT id_budaya, nama_budaya, jenis_budaya, gambar, deskripsi
     FROM budaya
-    ORDER BY urutan ASC, id_budaya ASC
+    ORDER BY id_budaya ASC
 ");
 
 $daftarBudaya = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -127,7 +127,7 @@ function gambarBudaya($gambar, $folderGambar)
             background: #f3ebdd;
         }
 
-        .budaya-section:nth-child(even) {
+        .budaya-section:nth-of-type(even) {
             background: #4b1015;
         }
 
@@ -138,7 +138,7 @@ function gambarBudaya($gambar, $folderGambar)
             align-items: center;
         }
 
-        .budaya-section:nth-child(even) .budaya-content {
+        .budaya-section:nth-of-type(even) .budaya-content {
             grid-template-columns: .9fr 1.1fr;
         }
 
@@ -149,7 +149,7 @@ function gambarBudaya($gambar, $folderGambar)
             margin: 0 0 20px;
         }
 
-        .budaya-section:nth-child(even) .budaya-text h2 {
+        .budaya-section:nth-of-type(even) .budaya-text h2 {
             color: #e8c77e;
         }
 
@@ -163,7 +163,7 @@ function gambarBudaya($gambar, $folderGambar)
             margin-bottom: 15px;
         }
 
-        .budaya-section:nth-child(even) .kategori-budaya {
+        .budaya-section:nth-of-type(even) .kategori-budaya {
             background: #673139;
             color: #e8d1b0;
         }
@@ -176,7 +176,7 @@ function gambarBudaya($gambar, $folderGambar)
             margin: 15px 0 0;
         }
 
-        .budaya-section:nth-child(even) .budaya-text p {
+        .budaya-section:nth-of-type(even) .budaya-text p {
             color: #f7eddd;
         }
 
@@ -198,7 +198,7 @@ function gambarBudaya($gambar, $folderGambar)
             padding: 20px;
         }
 
-        .budaya-section:nth-child(even) .budaya-image {
+        .budaya-section:nth-of-type(even) .budaya-image {
             background: #673139;
             border-color: #d8c69e;
             color: #e8d1b0;
@@ -270,7 +270,7 @@ function gambarBudaya($gambar, $folderGambar)
             }
 
             .budaya-content,
-            .budaya-section:nth-child(even) .budaya-content {
+            .budaya-section:nth-of-type(even) .budaya-content {
                 grid-template-columns: 1fr;
                 gap: 25px;
             }
